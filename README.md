@@ -121,91 +121,6 @@ measure q[2] -> c[1];
 OPENQASM 2.0;
 include "qelib1.inc";
 
-qreg q[4];   // q[0]=A, q[1]=B, q[2]=Cin, q[3]=Carry out
-creg c[2];   // c[0]=Sum, c[1]=Carry
-
-// Full Adder
-ccx q[0], q[1], q[3];   // Carry from A,B
-cx  q[0], q[1];         // Partial sum A XOR B
-ccx q[1], q[2], q[3];   // Carry from (A XOR B), Cin
-cx  q[1], q[2];         // Final Sum = A XOR B XOR Cin
-cx  q[0], q[1];         // Restore q[1]
-
-measure q[2] -> c[0];   // Sum
-measure q[3] -> c[1];   // Carry out
-```
-
----
-
-<script>
-function copyCode(id) {
-  const blocks = {
-    phi_minus: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[3];
-
-h q[0];
-cx q[0], q[1];
-z q[0];`,
-
-    phi_plus: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[3];
-
-h q[0];
-cx q[0], q[1];`,
-
-    psi_plus: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[3];
-
-h q[0];
-cx q[0], q[1];
-x q[1];`,
-
-    psi_minus: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[3];
-
-h q[0];
-cx q[0], q[1];
-x q[1];
-z q[0];`,
-
-    ghz: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[3];
-
-h q[0];
-cx q[0], q[1];
-cx q[1], q[2];
-measure q -> c;`,
-
-    half_adder: `OPENQASM 2.0;
-include "qelib1.inc";
-
-qreg q[3];
-creg c[2];
-
-ccx q[0], q[1], q[2];
-cx q[0], q[1];
-
-measure q[1] -> c[0];
-measure q[2] -> c[1];`,
-
-    full_adder: `OPENQASM 2.0;
-include "qelib1.inc";
-
 qreg q[4];
 creg c[2];
 
@@ -216,7 +131,166 @@ cx  q[1], q[2];
 cx  q[0], q[1];
 
 measure q[2] -> c[0];
-measure q[3] -> c[1];`
+measure q[3] -> c[1];
+```
+
+---
+
+# Toffoli Gate as Logic Gates
+
+## AND
+
+<button onclick="copyCode('toffoli_and')">Copy</button>
+
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];  // q[0]=a, q[1]=b, q[2]=|0>
+creg c[3];
+
+ccx q[0], q[1], q[2];
+
+measure q -> c;
+```
+
+---
+
+## OR
+
+<button onclick="copyCode('toffoli_or')">Copy</button>
+
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];
+creg c[3];
+
+x q[0];
+x q[1];
+ccx q[0], q[1], q[2];
+x q[2];
+x q[0];
+x q[1];
+
+measure q -> c;
+```
+
+---
+
+## NOT
+
+<button onclick="copyCode('toffoli_not')">Copy</button>
+
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];
+creg c[3];
+
+x q[0];
+x q[1];
+ccx q[0], q[1], q[2];
+
+measure q -> c;
+```
+
+---
+
+# Fredkin Gate as Logic Gates
+
+## AND
+
+<button onclick="copyCode('fredkin_and')">Copy</button>
+
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];
+creg c[3];
+
+cswap q[0], q[1], q[2];
+
+measure q -> c;
+```
+
+---
+
+## NOT
+
+<button onclick="copyCode('fredkin_not')">Copy</button>
+
+```qasm
+OPENQASM 2.0;
+include "qelib1.inc";
+
+qreg q[3];
+creg c[3];
+
+x q[2];
+cswap q[0], q[1], q[2];
+
+measure q -> c;
+```
+
+---
+
+<script>
+function copyCode(id) {
+  const blocks = {
+    phi_minus: `OPENQASM 2.0; ...`,
+    phi_plus: `OPENQASM 2.0; ...`,
+    psi_plus: `OPENQASM 2.0; ...`,
+    psi_minus: `OPENQASM 2.0; ...`,
+    ghz: `OPENQASM 2.0; ...`,
+    half_adder: `OPENQASM 2.0; ...`,
+    full_adder: `OPENQASM 2.0; ...`,
+
+    toffoli_and: `OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[3];
+creg c[3];
+ccx q[0], q[1], q[2];
+measure q -> c;`,
+
+    toffoli_or: `OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[3];
+creg c[3];
+x q[0];
+x q[1];
+ccx q[0], q[1], q[2];
+x q[2];
+x q[0];
+x q[1];
+measure q -> c;`,
+
+    toffoli_not: `OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[3];
+creg c[3];
+x q[0];
+x q[1];
+ccx q[0], q[1], q[2];
+measure q -> c;`,
+
+    fredkin_and: `OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[3];
+creg c[3];
+cswap q[0], q[1], q[2];
+measure q -> c;`,
+
+    fredkin_not: `OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[3];
+creg c[3];
+x q[2];
+cswap q[0], q[1], q[2];
+measure q -> c;`
   };
 
   navigator.clipboard.writeText(blocks[id]);
